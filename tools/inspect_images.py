@@ -14,11 +14,22 @@ from inspection_vision import VisibleModels
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("images", nargs="+", type=Path)
     parser.add_argument("--models", type=Path, default=Path(__file__).resolve().parents[1] / "models-insplad-desktop.json")
     parser.add_argument("--out", type=Path, default=Path("review-output"))
+    parser.add_argument("--roi", help="Original image crop x0,y0,x1,y1; detect within it, draw on full image")
     args = parser.parse_args()
+    roi = None
+    if args.roi:
+        try:
+            roi = tuple(int(value) for value in args.roi.split(","))
+        except ValueError:
+            parser.error("--roi must be four integers: x0,y0,x1,y1")
+        if len(roi) != 4 or min(roi[:2]) < 0 or roi[2] <= roi[0] or roi[3] <= roi[1]:
+            parser.error("--roi must be x0,y0,x1,y1 with positive width and height")
     model = VisibleModels(args.models.resolve())
     args.out.mkdir(parents=True, exist_ok=True)
     paths = [Path(match) for pattern in args.images for match in
@@ -30,7 +41,15 @@ def main():
         if image is None:
             print(f"Cannot read {path}", file=sys.stderr)
             continue
-        result = model.inspect(image)
+        if roi and (roi[2] > image.shape[1] or roi[3] > image.shape[0]):
+            parser.error(f"--roi falls outside {path.name} ({image.shape[1]}x{image.shape[0]})")
+        x0, y0, x1, y1 = roi or (0, 0, image.shape[1], image.shape[0])
+        result = model.inspect(image[y0:y1, x0:x1])
+        result["roi_xyxy"] = [x0, y0, x1, y1]
+        result["image_size"] = [image.shape[1], image.shape[0]]
+        for item in result["assets"]:
+            bx0, by0, bx1, by1 = item["bbox_xyxy"]
+            item["bbox_xyxy"] = [bx0 + x0, by0 + y0, bx1 + x0, by1 + y0]
         annotated = image.copy()
         for item in result["assets"]:
             x0, y0, x1, y1 = item["bbox_xyxy"]
