@@ -24,3 +24,14 @@
 现有检测器是 **INT8 ONNX 推理文件**，不能直接作为 Ultralytics 的可训练权重继续训练。上游模型卡只列出 ONNX 发布文件。若取得作者训练时的 `.pt` 检查点，可以从它继续微调；否则需从可训练的 YOLO11s 预训练权重出发，用 InsPLAD 原训练数据和我们的标注数据训练新的检测器。两条路线得到的新模型都要单独评估，不能把旧 ONNX 的基准成绩当成新模型成绩。
 
 开始训练前按 [training/README.md](training/README.md) 准备数据。训练环境、类别定义和数据划分确定后再写实际训练命令，避免把几张相近照片随机拆成看似很高的验证成绩。
+
+## 不训练时的轻量优化与复核
+
+保留原来的 640 模型和 Jetson 配置。Windows 离线图片复核可选 `models-insplad-desktop.json`，仅把 ONNX Runtime CPU 线程从 3 改为 4，**没有修改模型权重、阈值或分类规则**。在本机 3 张示例图的重复测试中，平均每张推理约 126 ms → 103 ms；小新和 Jetson 的收益需要分别实测。
+
+```powershell
+python -m pip install -r requirements-inference.txt
+python tools/inspect_images.py examples/*.jpg
+```
+
+脚本会把候选框图片和 JSON 写入 `review-output/`（默认不上传）。检查自己的高分辨率巡检照片时，可传入图片路径。对 9 张公开缺陷示例，原 640 模型检出目标部件 6/9；同系列 1280 INT8 模型为 4/9，且本机平均推理约 131 ms → 455 ms，因此未替换原模型。对一张 8000×6000 的绝缘子照片，整图和简单分块都未检出绝缘子；这些小样本不足以保证任意场景表现。
