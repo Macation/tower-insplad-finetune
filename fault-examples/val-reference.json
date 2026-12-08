@@ -1,0 +1,65 @@
+[
+  {
+    "file": "val-bird-nest-01.jpg",
+    "annotation": "bird_nest",
+    "asset": "vari-grip",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_15/08-06-2021_DJI_0067_315.jpg"
+  },
+  {
+    "file": "val-bird-nest-02.jpg",
+    "annotation": "bird_nest",
+    "asset": "vari-grip",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_15/Fotos%2026-11-2020_DJI_0162_vari_grip_915.jpg"
+  },
+  {
+    "file": "val-bird-nest-03.jpg",
+    "annotation": "bird_nest",
+    "asset": "vari-grip",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_15/Fotos%2019-11-2020_DJI_0149_vari_grip_572.jpg"
+  },
+  {
+    "file": "val-missing-cap-01.jpg",
+    "annotation": "missing_cap",
+    "asset": "glass-insulator",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_11/Fotos%2021-10-2020_DJI_0538_cadeia_isolador_vidro_1616.jpg"
+  },
+  {
+    "file": "val-missing-cap-02.jpg",
+    "annotation": "missing_cap",
+    "asset": "glass-insulator",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_11/Fotos%2021-10-2020_DJI_0537_cadeia_isolador_vidro_1615.jpg"
+  },
+  {
+    "file": "val-missing-cap-03.jpg",
+    "annotation": "missing_cap",
+    "asset": "glass-insulator",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_11/Fotos%2021-10-2020_DJI_0561_cadeia_isolador_vidro_1633.jpg"
+  },
+  {
+    "file": "val-rust-01.jpg",
+    "annotation": "rust",
+    "asset": "lightning-rod-suspension",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_12/09-06-2021_DJI_0081_462.jpg"
+  },
+  {
+    "file": "val-rust-02.jpg",
+    "annotation": "rust",
+    "asset": "polymer-insulator-upper-shackle",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_14/01-06-2021_DJI_0547_159.jpg"
+  },
+  {
+    "file": "val-rust-03.jpg",
+    "annotation": "rust",
+    "asset": "vari-grip",
+    "split": "val",
+    "source": "https://huggingface.co/datasets/Voxel51/InsPLAD/resolve/main/data/data_15/09-06-2021_DJI_0467_571.jpg"
+  }
+]

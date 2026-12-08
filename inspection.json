@@ -1,0 +1,39 @@
+{
+  "snapshot_seconds": 4.0,
+  "inference_seconds": 1.0,
+  "event_cooldown_seconds": 8.0,
+  "context_skew_ms": 350.0,
+  "archive_gib": 1.5,
+  "keep_free_gib": 3.0,
+  "cameras": {
+    "visible": {
+      "enabled": true,
+      "driver": "v4l2",
+      "source": "/dev/v4l/by-id/usb-Generic_USB_Camera_200901010001-video-index0",
+      "format": "bgr8",
+      "fourcc": "MJPG",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "sample_hz": 6.0
+    },
+    "infrared": {
+      "enabled": true,
+      "driver": "mars_usb",
+      "source": "usb:04b4:f7f7",
+      "format": "gray8",
+      "width": 640,
+      "height": 512,
+      "sample_hz": 6.0,
+      "usb_id": "04b4:f7f7",
+      "note": "Mars USB bulk preview of relative infrared intensity"
+    },
+    "ultraviolet": {
+      "enabled": false,
+      "driver": "gstreamer",
+      "source": "",
+      "format": "gray8",
+      "note": "Waiting for a verified DT UV stream and documented pixel or photon data"
+    }
+  }
+}
