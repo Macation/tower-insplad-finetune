@@ -20,7 +20,9 @@ def main():
     parser.add_argument("images", nargs="+", type=Path)
     parser.add_argument("--models", type=Path, default=Path(__file__).resolve().parents[1] / "models-insplad-desktop.json")
     parser.add_argument("--out", type=Path, default=Path("review-output"))
-    parser.add_argument("--roi", help="Original image crop x0,y0,x1,y1; detect within it, draw on full image")
+    region = parser.add_mutually_exclusive_group()
+    region.add_argument("--roi", help="Original image crop x0,y0,x1,y1; detect within it, draw on full image")
+    region.add_argument("--tiles", action="store_true", help="Combine full image with nine overlapping tiles for small targets")
     args = parser.parse_args()
     roi = None
     if args.roi:
@@ -43,13 +45,40 @@ def main():
             continue
         if roi and (roi[2] > image.shape[1] or roi[3] > image.shape[0]):
             parser.error(f"--roi falls outside {path.name} ({image.shape[1]}x{image.shape[0]})")
-        x0, y0, x1, y1 = roi or (0, 0, image.shape[1], image.shape[0])
-        result = model.inspect(image[y0:y1, x0:x1])
-        result["roi_xyxy"] = [x0, y0, x1, y1]
+        width, height = image.shape[1], image.shape[0]
+        regions = [roi or (0, 0, width, height)]
+        if args.tiles:
+            tile_width, tile_height = width // 2, height // 2
+            if min(tile_width, tile_height) < 128:
+                parser.error(f"--tiles needs an image of at least 256x256: {path.name}")
+            xs = (0, (width - tile_width) // 2, width - tile_width)
+            ys = (0, (height - tile_height) // 2, height - tile_height)
+            regions.extend((x, y, x + tile_width, y + tile_height) for y in ys for x in xs)
+        result = None
+        all_assets = []
+        elapsed_ms = 0.0
+        for x0, y0, x1, y1 in regions:
+            current = model.inspect(image[y0:y1, x0:x1])
+            result = current
+            elapsed_ms += current["inference_ms"]
+            for item in current["assets"]:
+                bx0, by0, bx1, by1 = item["bbox_xyxy"]
+                item["bbox_xyxy"] = [bx0 + x0, by0 + y0, bx1 + x0, by1 + y0]
+                all_assets.append(item)
+        if args.tiles:
+            kept = []
+            for label in sorted({item["asset"] for item in all_assets}):
+                group = [item for item in all_assets if item["asset"] == label]
+                boxes = [[a, b, c - a, d - b] for item in group for a, b, c, d in [item["bbox_xyxy"]]]
+                scores = [item["confidence"] for item in group]
+                indices = cv2.dnn.NMSBoxes(boxes, scores, 0.0, 0.45)
+                kept.extend(group[int(index)] for index in np.asarray(indices).reshape(-1))
+            all_assets = sorted(kept, key=lambda item: item["confidence"], reverse=True)
+        result["assets"] = all_assets
+        result["inference_ms"] = round(elapsed_ms, 1)
+        result["passes"] = len(regions)
+        result["roi_xyxy"] = list(roi) if roi else None
         result["image_size"] = [image.shape[1], image.shape[0]]
-        for item in result["assets"]:
-            bx0, by0, bx1, by1 = item["bbox_xyxy"]
-            item["bbox_xyxy"] = [bx0 + x0, by0 + y0, bx1 + x0, by1 + y0]
         annotated = image.copy()
         for item in result["assets"]:
             x0, y0, x1, y1 = item["bbox_xyxy"]
